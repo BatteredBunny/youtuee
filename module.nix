@@ -29,6 +29,13 @@ in
     };
 
     settings = {
+      host = lib.mkOption {
+        type = lib.types.str;
+        description = "Address to run http api on. Empty listens on all interfaces";
+        default = "";
+        example = "127.0.0.1";
+      };
+
       port = lib.mkOption {
         type = lib.types.int;
         description = "Port to run http api on";
@@ -85,7 +92,7 @@ in
         RestrictSUIDSGID = true;
         SystemCallArchitectures = "native";
         PrivateUsers = true;
-        ExecStart = "${lib.getExe cfg.package} -port=${toString cfg.settings.port} ${lib.optionalString cfg.settings.behindReverseProxy "-reverse-proxy"}";
+        ExecStart = "${lib.getExe cfg.package} -host=${cfg.settings.host} -port=${toString cfg.settings.port} ${lib.optionalString cfg.settings.behindReverseProxy "-reverse-proxy"}";
         EnvironmentFile = cfg.settings.secretsFile;
         Restart = "always";
       };

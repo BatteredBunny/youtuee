@@ -3,10 +3,11 @@ package internal
 import (
 	"context"
 	"flag"
-	"fmt"
 	"html/template"
 	"log"
+	"net"
 	"os"
+	"strconv"
 	"time"
 
 	embed "github.com/BatteredBunny/youtuee"
@@ -20,6 +21,7 @@ import (
 
 type Config struct {
 	ytdlpBinary   string // Path to yt-dlp binary
+	Host          string // Address to listen on, empty for all interfaces
 	Port          int    // HTTP Port
 	YoutubeApiKey *string
 
@@ -112,6 +114,7 @@ func (app *Application) setupYtApi() {
 
 func (app *Application) parseConfig() {
 	flag.StringVar(&app.conf.ytdlpBinary, "yt-dlp", "yt-dlp", "Path to yt-dlp binary")
+	flag.StringVar(&app.conf.Host, "host", "", "Address to listen on (empty for all interfaces)")
 	flag.IntVar(&app.conf.Port, "port", 8080, "Port to listen on")
 	flag.BoolVar(&app.conf.BehindReverseProxy, "reverse-proxy", false, "Set true if behind reverse proxy to make the ratelimiter work")
 	flag.Parse()
@@ -125,6 +128,7 @@ func (app *Application) Start() {
 
 	app.setupRouter()
 
-	log.Printf("Starting api on port %d\n", app.conf.Port)
-	log.Fatal(app.router.Run(fmt.Sprintf(":%d", app.conf.Port)))
+	addr := net.JoinHostPort(app.conf.Host, strconv.Itoa(app.conf.Port))
+	log.Printf("Starting api on %s\n", addr)
+	log.Fatal(app.router.Run(addr))
 }
