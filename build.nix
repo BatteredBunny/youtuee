@@ -8,7 +8,7 @@ buildGoLatestModule {
   src = ./.;
 
   name = "youtuee";
-  vendorHash = "sha256-xZR42luAq/QKBxpoTu77VTvklGOz6foF8O+5CmFlE3c=";
+  vendorHash = "sha256-QbqzAWHx5VT+S24teBjByeZD31qIcd/z4Tig77kMTcc=";
 
   ldflags = [
     "-s"
